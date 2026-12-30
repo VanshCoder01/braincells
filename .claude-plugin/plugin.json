@@ -1,0 +1,9 @@
+{
+  "name": "braincells",
+  "description": "New ideas from a swarm of sub-agents wired like a brain. It learns what you like, forgets what you never use, and dreams while it sleeps.",
+  "author": { "name": "VanshCoder01", "url": "https://github.com/VanshCoder01" },
+  "homepage": "https://github.com/VanshCoder01/braincells",
+  "repository": "https://github.com/VanshCoder01/braincells",
+  "license": "MIT",
+  "keywords": ["ideas", "brainstorming", "creativity", "swarm", "sub-agents", "memory", "brain", "skill"]
+}

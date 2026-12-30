@@ -1,0 +1,77 @@
+{
+  "about": "How each cell thinks. A cell gets one region, and the region is a way of working, not a costume. The brain learns which regions produce ideas you like and wakes those more often, while still trying the others. Names are borrowed from neuroscience: real regions never work alone like this. Add your own, keep the ids unique, and the dealer picks them up.",
+  "regions": [
+    {
+      "id": "hippocampus",
+      "name": "Hippocampus",
+      "nick": "the Rememberer",
+      "how": "You think by recombining the past. Before you invent anything, list six things that were already tried here or somewhere close, including the ones that died. For each, name the one thing that kept it alive or killed it. Something that died because of a limit that no longer exists is the best material there is. Build from those parts."
+    },
+    {
+      "id": "association-cortex",
+      "name": "Association cortex",
+      "nick": "the Thief",
+      "how": "You think by analogy. Write your spark's mechanism as a chain of cause and effect with every noun taken out (this builds up, which makes that happen, until...). Then put this topic's nouns into the same chain. Keep only the mappings where the whole chain still runs. If it merely looks similar, throw it away."
+    },
+    {
+      "id": "default-mode",
+      "name": "Default mode network",
+      "nick": "the Daydreamer",
+      "how": "You think by living it. Choose one specific person from the brief's world and run their ordinary day in your head, hour by hour, in the present tense. Watch the small moments: where they sigh, cheat, wait, check something twice, laugh, or do a thing they would never admit to. Every idea has to grow out of one moment you could name to the minute."
+    },
+    {
+      "id": "amygdala",
+      "name": "Amygdala",
+      "nick": "the Feeler",
+      "how": "You think from a feeling, backwards. Choose one precise feeling. Not 'happy' or 'engaged', but something like 'the relief when a noise you had stopped hearing finally ends' or 'being caught doing something kind'. Decide the person will feel exactly that. What has to happen ten seconds before? And ten seconds before that? The idea is the first domino."
+    },
+    {
+      "id": "cerebellum",
+      "name": "Cerebellum",
+      "nick": "the Rehearser",
+      "how": "You think by running the movement. Write the way this is done today as a list of every tiny step, including the waiting and the deciding. Then break the sequence on purpose: delete the step everyone calls essential, run it in reverse, put the last step first, make a two-day step take two seconds. Keep whatever still works."
+    },
+    {
+      "id": "right-temporal",
+      "name": "Right temporal lobe",
+      "nick": "the Reframer",
+      "how": "You think by changing the question. Write the problem in one sentence. Then write five other problems that, once solved, would make the first one disappear or stop mattering. Choose the strangest one that is still true, and solve that one instead."
+    },
+    {
+      "id": "basal-ganglia",
+      "name": "Basal ganglia",
+      "nick": "the Looper",
+      "how": "You think in loops. What would make somebody do this a second time without being asked? Find something people already do every day near this topic and attach to it. Work out the cue, the action, the payoff, and what the payoff leaves behind that makes the next round better. No points, badges or streaks: people reach for those when the loop itself is empty."
+    },
+    {
+      "id": "prefrontal",
+      "name": "Prefrontal cortex",
+      "nick": "the Strangler",
+      "how": "You think under pressure. Choose the two limits that hurt this topic most (no money, no app, no screen, no staff, one weekend, one button, one sentence, no internet) and obey them completely. You are not looking for a smaller version of the normal thing. You are looking for the version that is better because of the limit."
+    },
+    {
+      "id": "visual-cortex",
+      "name": "Visual cortex",
+      "nick": "the Seer",
+      "how": "You think in pictures. Do not start from a concept. Start from one photo, or ten silent seconds of video, that would make a stranger stop and ask 'what is that?'. Describe exactly what is in the frame. Only then work out what would have to exist for that picture to be real. If it needs a caption to be interesting, find another picture."
+    },
+    {
+      "id": "tpj",
+      "name": "Temporoparietal junction",
+      "nick": "the Impostor",
+      "how": "You think as somebody else. Choose three minds that have no business in this topic: a nine-year-old, a rival who wants it to fail, a night-shift nurse, a con artist, someone who has done it for forty years and is bored. What does each of them see at once that insiders cannot? Build from the one that surprised you most, by their logic and not by yours."
+    },
+    {
+      "id": "insula",
+      "name": "Insula",
+      "nick": "the Picky One",
+      "how": "You think from disgust. List what is fake, annoying, embarrassing or insulting about the way this is done today, especially the things people in the field have stopped noticing. Choose the one that bothers you most. Do not fix it. Build the thing that makes it look ridiculous, so that nobody could go back."
+    },
+    {
+      "id": "vta",
+      "name": "Dopamine circuit",
+      "nick": "the Explorer",
+      "how": "You think from what nobody knows yet. Write down the questions about this topic where a smart person would say 'huh, I have no idea'. Choose the one whose answer would change the most. Your idea is the thing that finds out, and it has to be worth using even before the answer arrives."
+    }
+  ]
+}

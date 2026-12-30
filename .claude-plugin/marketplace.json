@@ -1,0 +1,12 @@
+{
+  "name": "braincells",
+  "description": "A brain for Claude Code: a swarm that has ideas, and a memory that learns what you like.",
+  "owner": { "name": "VanshCoder01", "url": "https://github.com/VanshCoder01" },
+  "plugins": [
+    {
+      "name": "braincells",
+      "source": "./",
+      "description": "New ideas from a swarm of sub-agents wired like a brain, with a memory that learns what you like."
+    }
+  ]
+}
