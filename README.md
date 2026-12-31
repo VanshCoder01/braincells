@@ -47,7 +47,7 @@ You need Claude Code and Python 3.8 or newer. Nothing else gets installed.
 
 **2. Let it guess your idea.** `/braincells guess my idea`. Write your idea on paper and tell Claude only the topic. If it can guess what is on the paper, so can everybody else.
 
-**3. Find out when you quit.** `/braincells when do I quit`. Claude Code keeps every prompt you type, with its date, in a file on your computer. This counts how many evenings you last before a project goes quiet. From then on it can cut every idea to be finished one evening before that.
+**3. Find out when you quit.** `/braincells when do I quit`. Claude Code keeps every prompt you type, with its date, in a file on your computer. This counts how many evenings you last before a project goes quiet. From then on it can cut every idea to be finished one evening before that. It takes five dropped projects to give you a number. With fewer it says so instead of guessing.
 
 <p align="center">
   <img src="assets/card.webp" alt="Example card: I usually quit on evening 4, with a small chart of 19 dropped projects" width="440"><br>
@@ -119,7 +119,7 @@ The swarm's first topic was braincells itself. 24 ideas from the cells, 8 more f
 ## The honest part
 
 - **It is modelled on a brain. It is not one.** The model does not change. What changes is a file: what gets recalled, who gets woken, what it bets. [What copies what, with the papers](skills/braincells/references/science.md).
-- **A swarm costs real usage.** 15 agents is 15 agents. Start with `--quick` on a small plan. The skill asks for medium effort, and at that setting each agent in the first run took between 26 and 44 seconds.
+- **A swarm costs real usage.** Start with `--quick` on a small plan. One measured quick run took three and a half minutes, and its 9 agents used about 21,000 to 32,000 tokens each with the lightweight agent type. With the general one, on a setup with many connectors, it was over 100,000 each.
 - **The learning works on paper.** Twelve simulated people with a fixed taste reacted to 40 runs each, and by the end its bets were 40% closer than always guessing their average. Real people are messier. You can watch yours on the map.
 - **Nobody has compared it with plain Claude in a blind test yet.** If you do, open an issue with whatever comes out.
 - **It stays on your computer.** The script never touches the network, and the memory is one readable file in `~/.claude/braincells/`. The Skeptic may search the web to see if an idea already exists, and is told to search in general words only.

@@ -418,6 +418,10 @@ class Memory(Sandbox):
         self.days_later(1)
         out = self.run_cli("sleep", "--seed", 1)
         self.assertIn("REPLAY", out)
+        self.assertEqual(len(brain.load()["synapses"]), len(b["synapses"]))      # one night is not enough to forget
+        for _ in range(3):
+            self.days_later(1)
+            self.run_cli("sleep", "--seed", 1)
         after = brain.load()
         self.assertLess(len(after["synapses"]), len(b["synapses"]))
         self.assertIn("|".join(sorted(winner)[:2]), after["synapses"])
@@ -430,6 +434,14 @@ class Memory(Sandbox):
         kinds = [m["kind"] for m in brain.load()["memories"].values()]
         self.assertEqual(kinds, ["taste"])
         self.assertIn("nobody ever asked", (self.home / "forgotten.jsonl").read_text(encoding="utf-8"))
+
+    def test_a_comment_stays_with_the_idea_it_was_about(self):
+        self.full_run()
+        self.run_cli("rate", "1=9", "--note", "love the envelope")
+        self.run_cli("rate", "2=3", "3=4", "--note", "both too long")
+        out = self.run_cli("sleep")
+        self.assertIn("they said: love the envelope", out)
+        self.assertEqual(out.count("they said, about 2 ideas at once: both too long"), 2)
 
     def test_dream_pairs_are_not_already_connected(self):
         b = brain.newborn()
@@ -530,7 +542,22 @@ class Quitting(Sandbox):
         path = self.work / "history.jsonl"
         path.write_text("\n".join(json.dumps({"display": "words here", "timestamp": (base + h * 3600) * 1000,
                                               "project": "/code/x"}) for h in (0, 1, 3.5)), encoding="utf-8")
-        self.assertEqual(brain.projects_in_history(path)[0]["evenings"], 1)
+        self.assertEqual(brain.projects_in_history(path)[0][0]["evenings"], 1)
+
+    def test_places_are_not_projects_and_parts_belong_to_the_whole(self):
+        home = str(Path.home())
+        for folder, name in (("F:\\\\", None), ("F:", None), ("C:\\\\Windows\\\\System32", None), (home, None),
+                             (home + "/Desktop", None), (home + "/Documents", None), ("/tmp/x", None),
+                             (home + "/Desktop/Sign App", "Sign App"), ("D:\\\\code\\\\SignApp\\\\dist", "SignApp"),
+                             ("/code/site/frontend/src", "site"), (home + "/app", "app"),
+                             ("/code/bot/.claude/worktrees/fix-login", "bot"), ("C:/a/scratch-2026/run", None)):
+            self.assertEqual(brain.project_of(folder.replace("\\\\", "\\")), name, folder)
+
+    def test_a_project_that_moved_is_still_one_project(self):
+        self.history({"C:/old/Jarvis": (3, 80, "make it talk again"), "D:/new/jarvis": (2, 50, "[Pasted text #1 +5 lines]"),
+                      "D:/new/jarvis/dist": (1, 49, "! gh pr merge 11 --merge")})
+        projects, _ = brain.projects_in_history(self.work / "history.jsonl")
+        self.assertEqual([(p["name"], p["evenings"], p["said"]) for p in projects], [("Jarvis", 6, "start working on this")])
 
     def test_the_limit_reaches_every_cell_and_can_be_switched_off(self):
         self.dropped()
@@ -558,7 +585,12 @@ class Quitting(Sandbox):
 
     def test_too_little_history_says_nothing(self):
         self.history({"/code/a": (2, 60, "only one thing here")})
-        self.assertIn("too few", self.run_cli("quits", ok=False))
+        out = self.run_cli("quits")
+        self.assertIn("too few", out)
+        self.assertNotIn("Usual end", out)
+        self.assertNotIn("<- usual", out)
+        self.assertIn("a guess", self.run_cli("quits", "--keep", ok=False))
+        self.assertIn("a guess", self.run_cli("quits", "--card", ok=False))
 
 
 class DoesItLearn(unittest.TestCase):

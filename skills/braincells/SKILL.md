@@ -96,8 +96,10 @@ BRAIN start --brief .braincells/brief.md --boring .braincells/boring.txt --name 
 ```
 
 Add `--size quick`, `--size wild` or `--cells N` to change the size, `--language Hindi` (or any other) if
-the user does not write in English, and `--any-length` if the topic is not something they would build. The script picks how each cell thinks and deals each one a random
-mechanism from another world, then prints which agents to start. For every wave, in this run and later:
+the user does not write in English, and `--any-length` if the topic is not something they would build.
+
+The script picks how each cell thinks and deals each one a random mechanism from another world, then prints
+which agents to start. For every wave, in this run and later:
 
 - One message, one Agent call per line, with the prompt it tells you to use.
 - `subagent_type`: use `braincell` or `braincells:braincell` if your Agent tool lists either. It carries only
@@ -147,7 +149,8 @@ hour later or in passing ("lol the second one is dumb").
 
 1. Turn words into numbers. "Let's build it" is 9 or 10, "nice" 7, "meh" 4, "no" 1 or 2. Rate only what
    they reacted to.
-2. `BRAIN rate 1=9 2=3 --note "<what they said>"`
+2. `BRAIN rate 1=9 2=3 --note "<what they said>"`. If they said different things about different ideas, rate
+   those one at a time, so that each comment stays with its own idea.
 3. Now you may show the bet, in one line. It is the fun part: "I had 5.2 on that one and you gave it 9,
    so I just learned something."
 4. When it was a real surprise, store the rule that would have predicted it:
@@ -178,7 +181,7 @@ how many evenings each project got before it went quiet for a month. If they ask
 was your idea, ask first, because it is their history.
 
 1. Give them the number first: "You usually last 4 evenings." No lecture and no pity. It is a fact about
-   evenings, not a flaw.
+   evenings, not a flaw. If it says there are too few projects for a number, say exactly that.
 2. Show the two or three last words that say the most, and look for what they share ("in four of seven, it is
    the login"). If something is there, store it: `BRAIN learn --kind lesson --concepts ... "..."`.
 3. Some of those projects are finished, not dropped. Ask which, and run it again with `--finished NAME`.

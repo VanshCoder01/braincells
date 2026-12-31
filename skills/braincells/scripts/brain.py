@@ -990,7 +990,7 @@ def cmd_tally(args):
             d["total"] = round(d["total"] + belief * (d["bet"] - middle), 2)
 
         for i in run["finalists"]:              # merely having had an idea leaves a faint trace
-            fire_together(brain, concepts_of(brain, run["ideas"][i]["concepts"]), 0.06)
+            fire_together(brain, concepts_of(brain, run["ideas"][i]["concepts"]), 0.08)     # gone in 3 sleeps
         brain["seen"] = (brain["seen"] + [{"n": d["name"], "p": short(d["pitch"], 240), "t": now()}
                                           for d in run["ideas"].values()])[-3000:]
         brain["runs"] += 1
@@ -1052,6 +1052,7 @@ def cmd_rate(args):
                 memory["real"] = True
             if args.note:
                 memory["note"] = short(args.note, 300)
+                memory["note_about"] = len(jobs)
             touch(memory, 1.0 + abs(got - 5) / 5)
             for helper in memory.get("known", ()):      # what it leaned on shares the credit, or the blame
                 m = brain["memories"].get(helper)
@@ -1211,8 +1212,12 @@ def cmd_sleep(args):
         for b in replay:
             m = brain["memories"].get(b["id"])
             if m:
-                print("- bet %g, got %g: %s%s" % (b["bet"], b["got"], short(m["text"], 200),
-                                                  " | they said: " + m["note"] if m.get("note") else ""))
+                said = ""
+                if m.get("note"):
+                    many = m.get("note_about", 1)
+                    said = "\n    they said%s: %s" % (
+                        ", about %d ideas at once" % many if many > 1 else "", m["note"])
+                print("- [%s] bet %g, got %g: %s%s" % (b["id"], b["bet"], b["got"], short(m["text"], 200), said))
         print()
     beliefs = [(i, m) for i, m in brain["memories"].items() if m["kind"] in ("taste", "lesson")]
     if beliefs:
@@ -1304,35 +1309,60 @@ def evenings(n):
     return "%d evening%s" % (n, "" if n == 1 else "s")
 
 
+# parts of a project, not projects of their own
+INSIDE = set("""dist build out bin src app web www api client server frontend backend public release scripts
+test tests""".split())
+PLACES = {"desktop", "documents", "downloads", "pictures", "videos", "music", "onedrive", "users", "home",
+          "appdata", "local", "roaming", "program files", "program files (x86)", ".claude", "volumes", "mnt"}
+
+
+def project_of(folder):
+    """The project a folder belongs to, or None for a place that is not a project (a drive, the desktop...)."""
+    def parts_of(path):
+        return [p for p in str(path).replace("\\", "/").split("/") if p and not re.match(r"^[A-Za-z]:$", p)]
+    path = re.split(r"[\\/]\.claude[\\/]worktrees[\\/]", str(folder), flags=re.I)[0]
+    low = path.replace("\\", "/").lower() + "/"
+    if re.search(r"/(tmp|temp)/|scratch|^([a-z]:)?/(windows|usr|etc|bin|sbin|system)/", low):
+        return None
+    parts, house = parts_of(path), [p.lower() for p in parts_of(Path.home())]
+
+    def is_place(some):
+        return not some or some[-1].lower() in PLACES or [p.lower() for p in some] == house
+    while len(parts) > 1 and parts[-1].lower() in INSIDE and not is_place(parts[:-1]):
+        parts.pop()
+    return None if is_place(parts) else parts[-1]
+
+
 def projects_in_history(path, quiet_days=30):
     """Every project in Claude Code's own prompt history: how many evenings it got and how it ended.
 
-    An evening is a day that ends at four in the morning, because half past one at night still
-    belongs to yesterday. Folders that are not projects (home, temp, scratch) are left out.
+    An evening is a day that ends at four in the morning, because half past one at night still belongs to
+    yesterday. Folders with the same name are one project that moved. Returns the projects, and how many
+    folders were left out because they are not projects.
     """
-    root = str(Path.home()).replace("\\", "/").rstrip("/").lower()
-    found = {}
+    found, skipped = {}, set()
     with open(str(path), encoding="utf-8", errors="replace") as fh:
         for line in fh:
             try:
                 d = json.loads(line)
-                folder, t = str(d["project"]).replace("\\", "/").rstrip("/"), float(d["timestamp"])
+                folder, t = str(d["project"]), float(d["timestamp"])
             except (ValueError, KeyError, TypeError):
                 continue
-            key = folder.lower()
-            if not key or key == root or re.search(r"/(tmp|temp)(/|$)|scratch", key):
+            name = project_of(folder)
+            if not name:
+                skipped.add(folder.lower())
                 continue
             t = t / 1000 if t > 1e11 else t
-            p = found.setdefault(key, {"name": folder.split("/")[-1], "days": set(), "last": 0, "said": "", "n": 0})
+            p = found.setdefault(name.lower(), {"name": name, "days": set(), "last": 0, "said": "", "n": 0})
             p["days"].add(time.strftime("%Y-%m-%d", time.localtime(t - 4 * 3600)))
             p["n"] += 1
             p["last"] = max(p["last"], t)
-            said = " ".join(str(d.get("display") or "").split())
-            if len(said) >= 8 and not said.startswith("/"):
+            said = " ".join(re.sub(r"\[(?:Pasted text|Image)[^\]]*\]", " ", str(d.get("display") or "")).split())
+            if len(said) >= 8 and said[0] not in "/!":
                 p["said"] = "(hidden, it looks like a password or a key)" if SECRET.search(said) else short(said, 110)
     out = [dict(p, evenings=len(p["days"]), dropped=p["last"] < now() - quiet_days * DAY)
            for p in found.values() if p["n"] >= 3]
-    return sorted(out, key=lambda p: -p["last"])
+    return sorted(out, key=lambda p: -p["last"]), len(skipped)
 
 
 def cmd_quits(args):
@@ -1348,10 +1378,14 @@ def cmd_quits(args):
         if not path.exists():
             raise BrainError("Claude Code keeps no prompt history at %s, so there is nothing to count." % path)
         brain["finished"] = sorted(set(brain.get("finished", [])) | {n.lower() for n in args.finished or ()})
-        projects = projects_in_history(path)
+        projects, skipped = projects_in_history(path)
         ended = [p for p in projects if p["dropped"] and p["name"].lower() not in brain["finished"]]
-        if len(ended) < 3:
-            raise BrainError("Only %d dropped projects in the history. That is too few to say anything." % len(ended))
+        if not ended:
+            raise BrainError("No dropped projects in the history, so there is nothing to count.")
+        enough = len(ended) >= 5
+        if not enough and (args.keep or args.card):
+            raise BrainError("Only %d dropped projects. A usual evening from that would be a guess, so there is "
+                             "nothing to keep or draw yet." % len(ended))
         lengths = sorted(p["evenings"] for p in ended)
         usual, low, high = (lengths[int((len(lengths) - 1) * q)] for q in (0.5, 0.25, 0.75))
         steady = len(ended) >= 5 and high - low <= max(2, usual)
@@ -1361,18 +1395,25 @@ def cmd_quits(args):
 
     print("%d projects in Claude Code's history on this computer. %d of them have not been touched for a month."
           % (len(projects), len(ended)))
-    print("Usual end: evening %d. Half of them got %s or less, and the middle half got between %d and %d.%s\n" % (
-        usual, evenings(usual), low, high, "" if steady else " That is a loose pattern, so say it with care."))
+    if skipped:
+        print("Left out: %d places that are not a project, like the desktop or a chat without a folder." % skipped)
+    if enough:
+        print("Usual end: evening %d. Half of them got %s or less, and the middle half got between %d and %d.%s\n" % (
+            usual, evenings(usual), low, high, "" if steady else " That is a loose pattern, so say it with care."))
+    else:
+        print("That is too few for a usual evening: it takes 5, and a number from less would be a guess. "
+              "Do not give them one.\n")
     for n in range(1, min(12, lengths[-1]) + 1):
         count = sum(1 for x in lengths if x == n or (n == 12 and x > 12))
-        print("  evening %2d%s %s%s" % (n, "+" if n == 12 else " ", "#" * count, "  <- usual" if n == usual else ""))
+        print("  evening %2d%s %s%s" % (n, "+" if n == 12 else " ", "#" * count, "  <- usual" if enough and n == usual else ""))
     print("\nLAST WORDS, newest first. These are private:")
     for p in ended[:15]:
         print('  %s, %s, until %s: "%s"' % (p["name"], evenings(p["evenings"]),
                                             time.strftime("%Y-%m-%d", time.localtime(p["last"])), p["said"] or "..."))
     print("\nSome of these may be finished and not dropped. Ask, and leave those out: --finished NAME")
-    print("From now on every idea run has to be whole by the end of evening %d. Undo: brain.py quits --off"
-          % max(1, usual - 1) if args.keep else "To cut every idea to fit: brain.py quits --keep")
+    if enough:
+        print("From now on every idea run has to be whole by the end of evening %d. Undo: brain.py quits --off"
+              % max(1, usual - 1) if args.keep else "To cut every idea to fit: brain.py quits --keep")
     if args.card:
         data = {"usual": usual, "projects": len(ended), "lengths": lengths}
         page = (TEMPLATES / "card.html").read_text(encoding="utf-8").replace("/*CARD*/null", json.dumps(data))
